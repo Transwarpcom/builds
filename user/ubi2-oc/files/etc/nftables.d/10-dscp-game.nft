@@ -1,0 +1,12 @@
+# Game and latency-sensitive UDP: classify short packets as EF for CAKE Voice.
+chain mangle_dscp_post {
+	type filter hook postrouting priority mangle; policy accept;
+	oifname "wan" meta l4proto udp meta length < 600 ip dscp set ef
+	oifname "wan" meta l4proto udp meta length < 600 ip6 dscp set ef
+}
+
+chain mangle_dscp_pre {
+	type filter hook prerouting priority mangle; policy accept;
+	iifname "wan" meta l4proto udp meta length < 600 ip dscp set ef
+	iifname "wan" meta l4proto udp meta length < 600 ip6 dscp set ef
+}
