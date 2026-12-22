@@ -1,12 +1,22 @@
 # Game and latency-sensitive UDP: classify short packets as EF for CAKE Voice.
 chain mangle_dscp_post {
 	type filter hook postrouting priority mangle; policy accept;
-	oifname "wan" meta l4proto udp meta length < 600 ip dscp set ef
-	oifname "wan" meta l4proto udp meta length < 600 ip6 dscp set ef
+	# Vendor PCDN/P2P uses UDP 8567-8568. Put it in Bulk, never Voice.
+	oifname "wan" meta l4proto udp udp sport { 8567, 8568 } ip dscp set cs1
+	oifname "wan" meta l4proto udp udp sport { 8567, 8568 } ip6 dscp set cs1
+	# VALORANT CN game media port observed on 116.130.220.99:29337.
+	oifname "wan" meta l4proto udp udp dport 29337 ip dscp set ef
+	oifname "wan" meta l4proto udp udp dport 29337 ip6 dscp set ef
+	oifname "wan" meta l4proto udp meta length < 600 udp sport != { 8567, 8568 } ip dscp set ef
+	oifname "wan" meta l4proto udp meta length < 600 udp sport != { 8567, 8568 } ip6 dscp set ef
 }
 
 chain mangle_dscp_pre {
 	type filter hook prerouting priority mangle; policy accept;
-	iifname "wan" meta l4proto udp meta length < 600 ip dscp set ef
-	iifname "wan" meta l4proto udp meta length < 600 ip6 dscp set ef
+	iifname "wan" meta l4proto udp udp dport { 8567, 8568 } ip dscp set cs1
+	iifname "wan" meta l4proto udp udp dport { 8567, 8568 } ip6 dscp set cs1
+	iifname "wan" meta l4proto udp udp sport 29337 ip dscp set ef
+	iifname "wan" meta l4proto udp udp sport 29337 ip6 dscp set ef
+	iifname "wan" meta l4proto udp meta length < 600 udp dport != { 8567, 8568 } ip dscp set ef
+	iifname "wan" meta l4proto udp meta length < 600 udp dport != { 8567, 8568 } ip6 dscp set ef
 }
