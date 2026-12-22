@@ -1,0 +1,21 @@
+# Known vendor PCDN/P2P UDP ports observed from LAN devices.
+chain block_pcdn_out {
+	type filter hook forward priority filter - 5; policy accept;
+	iifname "br-lan" oifname "wan" udp sport { 8567, 8568 } counter drop
+}
+
+chain block_pcdn_in {
+	type filter hook forward priority filter - 5; policy accept;
+	iifname "wan" oifname "br-lan" udp dport { 8567, 8568 } counter drop
+}
+
+# 192.168.1.154 runs a BitTorrent/P2P client on UDP 15000-15001 while gaming.
+chain block_154_p2p_out {
+	type filter hook forward priority filter - 5; policy accept;
+	ip saddr 192.168.1.154 udp sport 15000-15001 counter drop
+}
+
+chain block_154_p2p_in {
+	type filter hook forward priority filter - 5; policy accept;
+	ip daddr 192.168.1.154 udp dport 15000-15001 counter drop
+}
